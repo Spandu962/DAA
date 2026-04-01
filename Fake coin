@@ -1,0 +1,47 @@
+#include <iostream>
+using namespace std;
+
+// Function to find fake coin
+int findFake(int arr[], int low, int high) {
+    // If only one coin left
+    if (low == high)
+        return low;
+
+    int mid = (low + high) / 2;
+
+    int sum1 = 0, sum2 = 0;
+
+    // Sum left half
+    for (int i = low; i <= mid; i++)
+        sum1 += arr[i];
+
+    // Sum right half
+    for (int i = mid + 1; i <= high; i++)
+        sum2 += arr[i];
+
+    // Fake coin is in lighter half
+    if (sum1 < sum2)
+        return findFake(arr, low, mid);
+    else
+        return findFake(arr, mid + 1, high);
+}
+
+int main() {
+    int n;
+
+    cout << "Enter number of coins: ";
+    cin >> n;
+
+    int arr[n];
+
+    cout << "Enter weights (one coin lighter):\n";
+    for (int i = 0; i < n; i++)
+        cin >> arr[i];
+
+    int index = findFake(arr, 0, n - 1);
+
+    cout << "Fake coin found at position: " << index + 1 << endl;
+    cout << "Weight: " << arr[index];
+
+    return 0;
+}

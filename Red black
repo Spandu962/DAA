@@ -1,0 +1,176 @@
+#include <iostream>
+using namespace std;
+
+enum Color { RED, BLACK };
+
+struct Node {
+    int data;
+    Color color;
+    Node *left, *right, *parent;
+
+    Node(int data) {
+        this->data = data;
+        left = right = parent = NULL;
+        color = RED;
+    }
+};
+
+class RBTree {
+private:
+    Node* root;
+
+    void rotateLeft(Node*& root, Node*& pt) {
+        Node* right_pt = pt->right;
+
+        pt->right = right_pt->left;
+        if (pt->right != NULL)
+            pt->right->parent = pt;
+
+        right_pt->parent = pt->parent;
+
+        if (pt->parent == NULL)
+            root = right_pt;
+        else if (pt == pt->parent->left)
+            pt->parent->left = right_pt;
+        else
+            pt->parent->right = right_pt;
+
+        right_pt->left = pt;
+        pt->parent = right_pt;
+    }
+
+    void rotateRight(Node*& root, Node*& pt) {
+        Node* left_pt = pt->left;
+
+        pt->left = left_pt->right;
+        if (pt->left != NULL)
+            pt->left->parent = pt;
+
+        left_pt->parent = pt->parent;
+
+        if (pt->parent == NULL)
+            root = left_pt;
+        else if (pt == pt->parent->left)
+            pt->parent->left = left_pt;
+        else
+            pt->parent->right = left_pt;
+
+        left_pt->right = pt;
+        pt->parent = left_pt;
+    }
+
+    void fixViolation(Node*& root, Node*& pt) {
+        Node* parent_pt = NULL;
+        Node* grand_parent_pt = NULL;
+
+        while ((pt != root) && (pt->color != BLACK) &&
+               (pt->parent->color == RED)) {
+
+            parent_pt = pt->parent;
+            grand_parent_pt = pt->parent->parent;
+
+            // Parent is left child
+            if (parent_pt == grand_parent_pt->left) {
+                Node* uncle_pt = grand_parent_pt->right;
+
+                // Case 1: Uncle is RED
+                if (uncle_pt != NULL && uncle_pt->color == RED) {
+                    grand_parent_pt->color = RED;
+                    parent_pt->color = BLACK;
+                    uncle_pt->color = BLACK;
+                    pt = grand_parent_pt;
+                }
+                else {
+                    // Case 2: pt is right child
+                    if (pt == parent_pt->right) {
+                        rotateLeft(root, parent_pt);
+                        pt = parent_pt;
+                        parent_pt = pt->parent;
+                    }
+
+                    // Case 3
+                    rotateRight(root, grand_parent_pt);
+                    swap(parent_pt->color, grand_parent_pt->color);
+                    pt = parent_pt;
+                }
+            }
+            else {
+                Node* uncle_pt = grand_parent_pt->left;
+
+                if ((uncle_pt != NULL) && (uncle_pt->color == RED)) {
+                    grand_parent_pt->color = RED;
+                    parent_pt->color = BLACK;
+                    uncle_pt->color = BLACK;
+                    pt = grand_parent_pt;
+                }
+                else {
+                    if (pt == parent_pt->left) {
+                        rotateRight(root, parent_pt);
+                        pt = parent_pt;
+                        parent_pt = pt->parent;
+                    }
+
+                    rotateLeft(root, grand_parent_pt);
+                    swap(parent_pt->color, grand_parent_pt->color);
+                    pt = parent_pt;
+                }
+            }
+        }
+        root->color = BLACK;
+    }
+
+public:
+    RBTree() { root = NULL; }
+
+    void insert(int data) {
+        Node* pt = new Node(data);
+
+        Node* y = NULL;
+        Node* x = root;
+
+        while (x != NULL) {
+            y = x;
+            if (pt->data < x->data)
+                x = x->left;
+            else
+                x = x->right;
+        }
+
+        pt->parent = y;
+
+        if (y == NULL)
+            root = pt;
+        else if (pt->data < y->data)
+            y->left = pt;
+        else
+            y->right = pt;
+
+        fixViolation(root, pt);
+    }
+
+    void inorder(Node* root) {
+        if (root == NULL) return;
+        inorder(root->left);
+        cout << root->data << " ";
+        inorder(root->right);
+    }
+
+    void display() {
+        inorder(root);
+    }
+};
+
+int main() {
+    RBTree tree;
+
+    tree.insert(10);
+    tree.insert(20);
+    tree.insert(30);
+    tree.insert(15);
+    tree.insert(25);
+
+    cout << "Inorder traversal:\n";
+    tree.display();
+
+    return 0;
+}

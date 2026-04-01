@@ -1,0 +1,77 @@
+#include <iostream>
+using namespace std;
+
+int heap[100];
+int size = 0;
+
+// Insert into Min Heap
+void insert(int value) {
+    size++;
+    heap[size] = value;
+
+    int i = size;
+
+    // Heapify up
+    while (i > 1 && heap[i / 2] > heap[i]) {
+        swap(heap[i / 2], heap[i]);
+        i = i / 2;
+    }
+}
+
+// Delete root (minimum element)
+void deleteRoot() {
+    if (size == 0) {
+        cout << "Heap is empty\n";
+        return;
+    }
+
+    heap[1] = heap[size];
+    size--;
+
+    int i = 1;
+
+    // Heapify down
+    while (2 * i <= size) {
+        int left = 2 * i;
+        int right = 2 * i + 1;
+        int smallest = i;
+
+        if (left <= size && heap[left] < heap[smallest])
+            smallest = left;
+
+        if (right <= size && heap[right] < heap[smallest])
+            smallest = right;
+
+        if (smallest != i) {
+            swap(heap[i], heap[smallest]);
+            i = smallest;
+        } else {
+            break;
+        }
+    }
+}
+
+// Display heap
+void display() {
+    for (int i = 1; i <= size; i++)
+        cout << heap[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    insert(50);
+    insert(30);
+    insert(40);
+    insert(10);
+    insert(5);
+
+    cout << "Min Heap elements:\n";
+    display();
+
+    deleteRoot();
+
+    cout << "After deleting root:\n";
+    display();
+
+    return 0;
+}
